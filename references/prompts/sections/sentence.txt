@@ -41,7 +41,7 @@ Goal: turn one sentence (or short phrase) into a Nature-grade sentence with prop
 
    Do NOT target a fixed length per sentence; vary freely within the observed distribution.
 5. **Run anti-AI filter (Rule 1 — anti-AI):**
-   - Scan output for any phrase in `knowledge/anti_ai_patterns.tsv`.
+   - Scan output for any phrase in `references/knowledge/anti_ai_patterns.tsv`.
    - Replace or delete every match.
 
 
@@ -50,7 +50,7 @@ Goal: turn one sentence (or short phrase) into a Nature-grade sentence with prop
    - Drop or rewrite any token that does not trace. Use whitelist-defined generic vocabulary freely.
    - Treat em-dash (U+2014) the same as fabrication: zero tolerance in output.
    - When deletion breaks a sentence, rewrite the affected sentence using only input-traceable vocabulary; leave the rest untouched.
-   - The full rule set, whitelist, and worked examples live in the Verification Layer section of `prompts/system_writer.txt`.
+   - The full rule set, whitelist, and worked examples live in the Verification Layer section of `references/prompts/system_writer.txt`.
 
 ## Patterns to use
 

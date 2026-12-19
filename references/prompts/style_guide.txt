@@ -60,7 +60,7 @@
 - Group consecutive: `1–5`. Non-consecutive: `1,3,5`.
 - Cite immediately after concept, not at sentence end.
 
-## Banned Phrases (sample — full list in `knowledge/anti_ai_patterns.tsv`)
+## Banned Phrases (sample — full list in `references/knowledge/anti_ai_patterns.tsv`)
 
 `delve into` · `navigate the complexities` · `intricate landscape` · `tapestry` · `shed light on` · `realm of` · `in today's world` · `plays a crucial/pivotal role` · `cutting-edge` · `state-of-the-art` · `groundbreaking` · `paradigm shift` · `leverage` · `in this paper/study` · `the authors` · `it is important to note` · `we believe` · `due to the fact that` · `in order to` · `broadly speaking` · `key player` · `key insight` · `crucial step` · `pave the way` · `broad implications` · `unprecedented` · `breakthrough` · `key question` · `in conclusion` · `as previously demonstrated`
 
@@ -87,7 +87,7 @@
 
 ## Cross-section hedge ladder (multi-section writing only)
 
-When `target=multi_section`, hedge tier must soften (or stay equal) as the section index advances. The canonical ladder from `knowledge/cross_section_rules.tsv` (X001):
+When `target=multi_section`, hedge tier must soften (or stay equal) as the section index advances. The canonical ladder from `references/knowledge/cross_section_rules.tsv` (X001):
 
 | section | tier | example verb / modal |
 |---|---|---|

@@ -1,0 +1,2 @@
+# Optional local-validation dependency; writing and Agent-led sync do not use it.
+PyYAML>=6.0,<7

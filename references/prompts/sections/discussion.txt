@@ -59,10 +59,10 @@ Goal: interpret findings, acknowledge limits, position in field. **Four-beat str
 ## v3 TSV priors
 
 Calibrate against these v3 deterministic TSVs from 412 Nature papers:
-- knowledge/results_discussion_openers.tsv (discussion rows) - opener template per discussion paragraph
-- knowledge/cross_section_linkers.tsv (results -> discussion, introduction -> discussion) - bridge sentences
-- knowledge/hedge_verbs.tsv - associative (suggest / support / indicate) and speculative (may / could / might) tiers dominate; downshift from results-tier causal language
-- knowledge/opener_distribution.tsv (discussion rows) - opener distribution
+- references/knowledge/results_discussion_openers.tsv (discussion rows) - opener template per discussion paragraph
+- references/knowledge/cross_section_linkers.tsv (results -> discussion, introduction -> discussion) - bridge sentences
+- references/knowledge/hedge_verbs.tsv - associative (suggest / support / indicate) and speculative (may / could / might) tiers dominate; downshift from results-tier causal language
+- references/knowledge/opener_distribution.tsv (discussion rows) - opener distribution
 
 
 

@@ -11,46 +11,62 @@ description: >-
   discussion / figure_legend / sentence), and full-paper multi-section orchestration
   (target=multi_section: 7 section-prompt invocations driven by a logic-line +
   story-arc + entity-registry pre-step, a 10-rule cross-section audit, and a
-  shared-context fence prepended to each section). Returns inline Markdown with text + text_compact + summary per section (no file write by default; switch to JSON or DOCX only on explicit user request). For multi_section, returns per-section blocks plus a top-level meta line with version_used, logic_line, entity_registry, cross_section, and degraded. Knowledge base: 95 writing rules (52 prior + 24 distilled + 9 pre-existing data-quality rows + 10 v2.0.1
-  cross-section), 134 phrase templates (122 prior + 12 distilled), 136 AI-tell blacklists (133 prior + 3 from
-  30-paper adversarial), 46 domain registers (22 prior + 24 distilled), 12 Nature story-pattern templates,
-  24 per-domain sentence-stats rows, plus 5 deterministic v3 TSVs: gap_transitions (1668 templates from
-  412 papers), opener_distribution (10488 3-grams), cross_section_linkers (1766 patterns, 96 new paragraph-level bridges from 414 Nature v3 papers via agent extraction),
-  hedge_verbs (124 verb-tier clusters), results_discussion_openers (4864 templates).
-version: 2.0.1
-inputs:
-  - input_text (string)
-  - target (abstract | introduction | methods | results | discussion | figure_legend | sentence | multi_section)
-  - domain (one of 22 domain_register.tsv values, or general_nature; optional)
-outputs:
-  - text (Nature-level prose)
-  - text_compact (60-70% length)
-  - summary (logic_line + rules_applied + patterns_used + ai_tells_avoided + section + domain)
-references:
-  - prompts/system_writer.txt
-  - prompts/style_guide.txt
-  - prompts/sections/<target>.txt
-  - knowledge/writing_rules.tsv
-  - knowledge/phrase_bank.tsv
-  - knowledge/anti_ai_patterns.tsv
-  - knowledge/domain_register.tsv
-  - knowledge/paper_story_patterns.tsv
-  - prompts/sections/multi_section.txt
-  - knowledge/cross_section_rules.tsv
-  - knowledge/gap_transitions.tsv
-  - knowledge/opener_distribution.tsv
-  - knowledge/cross_section_linkers.tsv
-  - knowledge/hedge_verbs.tsv
-  - knowledge/results_discussion_openers.tsv
-  - scripts/run_e2e_sanity.py
-  - docs/ROADMAP_v3.md
-  - knowledge/inter_section_argue_chains.tsv  # v3.1 proto seed (21 rows), not in live routing
+  shared-context fence prepended to each section).
+metadata:
+  version: "2.0.2"
 ---
-# nature-writing
+# Nature Writing Studio
 
 > Codex / Claude Code skill that rewrites scientific text into Nature Portfolio English.
-> Distilled from 750 Nature family papers + editorial style guidelines.
-> Knowledge base: 60 writing rules, 122 phrases, 132 AI-tell blacklist, 22 domain registers, 12 section skeletons.
+
+## First: select writing resources
+
+At the start of each writing request, follow the [upstream snapshot workflow](references/upstream-sync.md)
+once before planning or reading writing resources. Honor explicit local pins and
+offline requests. Use one complete snapshot per request or batch. If the check
+fails, use the last complete active snapshot, otherwise the bundled resources.
+Do not run a background updater or overwrite this installation.
+
+## Load the original writing constraints on every request
+
+After selecting resources and before planning or drafting, open the
+[installed writing configuration](references/skill-config.yaml) as plain text.
+Resolve this link relative to this installed SKILL.md, even for a pinned,
+cached, offline or fallback snapshot. Read `inputs` (including `domain`) and
+the entire `constraints` list anew. If you cannot read all ten v2.0.1 rules,
+report the incomplete installation before drafting.
+
+Apply all ten rules to both prose variants for every target and output mode.
+Keep them in context for each section, retry and outer-agent stitching step.
+For bundled resources, follow `instructions` steps 1–8 in the same file and
+the native instructions starting at “What this skill does” below. For another
+snapshot, follow its native writing workflow under the same ten constraints.
+Use only the selected resource map for prompts, knowledge and output examples.
+Skip any nested update or public output selection steps.
+
+## Public output (all targets)
+
+Optional input: `output: text | text_compact | full` (default: `text`).
+Reject any other explicit value, including `summary` and `all`, and list the
+three supported choices. The examples and output instructions below and in the
+prompts describe the complete native result, not the installed default.
+
+Complete the native writing, verification and, for multi-section requests,
+audit and outer-agent stitching before applying the choice once. Never pass
+this filter to a section prompt or the orchestrator. The outer Agent responds
+directly, without a rendering script:
+
+- `output=text`: return only `## text` and its complete prose.
+- `output=text_compact`: return only `## text_compact` and its compact prose.
+- `output=full`: return the entire native response unchanged. Preserve the
+  target's own format and all its fields, including per-section summaries,
+  manuscript metadata, audit and degradation flags where present. Keep any
+  separate `## meta` block. Do not impose a block count, merge metadata into
+  `summary`, reorder fields or substitute a new template.
+
+For explicit JSON or file requests, use the native requested format, selecting
+only the named content for the two prose modes and preserving the whole native
+structure for `full`.
 
 ## What this skill does
 
@@ -60,8 +76,8 @@ Given any user-supplied scientific text - claim list, methods paragraph, draft a
 2. **`text_compact`** - tighter 60-70% length version for comparison.
 3. **`summary`** - metadata including:
    - `logic_line`: the reasoning behind the rewrite
-   - `rules_applied`: rule IDs (R001-) from `knowledge/writing_rules.tsv`
-   - `patterns_used`: phrase IDs (P001-) from `knowledge/phrase_bank.tsv`
+   - `rules_applied`: rule IDs (R001-) from `references/knowledge/writing_rules.tsv`
+   - `patterns_used`: phrase IDs (P001-) from `references/knowledge/phrase_bank.tsv`
    - `ai_tells_avoided`: AI-tell patterns removed
    - `section`: target section type
    - `domain`: inferred or provided domain
@@ -99,18 +115,18 @@ input: <full draft, Chinese or English, no section markers required>
 domain: <optional>
 ```
 
-The `multi_section` target invokes `prompts/sections/multi_section.txt` as an orchestrator. It auto-selects a section sequence (SP001 default), forces a `logic_line` + `story_arc` + `entity_registry` pre-step, invokes the per-section prompts with a shared context, and emits per-section Markdown blocks plus a `summary` line. The external agent (or human-facing layer) stitches the per-section `text` and `text_compact` into two final full-paper versions.
+The `multi_section` target invokes `references/prompts/sections/multi_section.txt` as an orchestrator. It auto-selects a section sequence (SP001 default), forces a `logic_line` + `story_arc` + `entity_registry` pre-step, invokes the per-section prompts with a shared context, and emits per-section Markdown blocks plus a `summary` line. The external agent (or human-facing layer) stitches the per-section `text` and `text_compact` into two final full-paper versions.
 
 ## Operating procedure (for the agent)
 
-1. **Load** `prompts/system_writer.txt` and `prompts/style_guide.txt`.
-2. **Load** the section-specific prompt from `prompts/sections/<target>.txt`.
-3. **Read** `knowledge/writing_rules.tsv` (60 rules), `phrase_bank.tsv` (122 phrases), `anti_ai_patterns.tsv` (132 blacklist), `domain_register.tsv` (if domain specified).
+1. **Load** `references/prompts/system_writer.txt` and `references/prompts/style_guide.txt`.
+2. **Load** the section-specific prompt from `references/prompts/sections/<target>.txt`.
+3. **Read** `references/knowledge/writing_rules.tsv` (60 rules), `phrase_bank.tsv` (122 phrases), `anti_ai_patterns.tsv` (132 blacklist), `domain_register.tsv` (if domain specified).
 4. **Rewrite** the input following the section architecture and hedge tiers.
 5. **Anti-AI scan**: substitute or delete any phrase matching `anti_ai_patterns.tsv`.
 6. **Render** the result with the full output contract (text, text_compact, summary).
 7. **Self-check** against the criteria in `style_guide.txt` "Quick Sanity Check Before Returning".
-8. **Multi-section orchestration** (only when `target=multi_section`). Read `prompts/sections/multi_section.txt` and `knowledge/cross_section_rules.tsv`. Then:
+8. **Multi-section orchestration** (only when `target=multi_section`). Read `references/prompts/sections/multi_section.txt` and `references/knowledge/cross_section_rules.tsv`. Then:
    - Select the section sequence via the orchestrator's auto-version-selection (SP001 default).
    - Produce `logic_line` + `story_arc` + `entity_registry` as a hard prereq before any section writing.
    - Build a `shared_context` object and prepend it (fenced) to each section's input slice.
@@ -118,13 +134,13 @@ The `multi_section` target invokes `prompts/sections/multi_section.txt` as an or
    - Run the existing Verification Layer per section; re-run once on failure with corrected context.
    - After all sections, run the cross-section audit (entity diff, hedge ladder, citation gaps, abbreviation drift, transition breaks, numeric format, reference density) and emit `meta.cross_section`.
    - Return inline Markdown blocks in the same shape as the single-section example, with per-section `## text` / `## text_compact` / `## summary` followed by a `## meta` block listing `version_used`, `logic_line`, `entity_registry`, `cross_section`, `degraded`. Do **not** stitch prose; the agent does that.
-9. **Verify (Verification Layer, anti-fabrication)**: run the Verification Layer defined in `prompts/system_writer.txt` (Rule 1a / 1b / 2 / 2.5 / 3). Two tiers of traceability:
+9. **Verify (Verification Layer, anti-fabrication)**: run the Verification Layer defined in `references/prompts/system_writer.txt` (Rule 1a / 1b / 2 / 2.5 / 3). Two tiers of traceability:
    - **Rule 1a (HARD, must trace to input)**: any data claim about the user's study — data, statistics, sample sizes, time points, figure / citation tokens, user-specific identifiers (gene variants, cell line IDs, dataset accessions), user-stated conditions. A non-traceable data token IS fabrication; drop it.
    - **Rule 1b (SOFT, allow freely)**: established scientific knowledge (mechanisms like `alternative splicing` or `gene regulation`, well-known pathways like `Wnt` or `MAPK`, model organisms as background, generic tissue / cell-type categories, generic phenotype / process terms). These set up the user's specific finding and are NEVER fabrication.
    - **Decision rule**: if the token would still be a true statement if you replaced the user's specific gene / number / cell with someone else's — it is Rule 1b (allow). If removing the user's input would make the sentence false — it is Rule 1a (must trace).
    - Treat em-dash (U+2014) as fabrication (Rule 2). The audit field is `summary.untraceable_tokens` — empty array `[]` = pass; non-empty = fabrication was found, the rewrite must be redone. In multi_section mode, the offending section is set to `text=null` and listed in `meta.degraded`. See the worked examples for delete-only, delete-plus-rewrite, and general-knowledge-allowed cases.
 
-10. **Em-dash scrub (deterministic)**: after the Verification Layer passes, run the `strip_em_dash()` function from `prompts/system_writer.txt` Rule 2.5 on `text` and `text_compact` independently. This is a hard post-process, not a soft rule, and runs AFTER every LLM pass. The returned `text` and `text_compact` MUST contain zero U+2014. If the substitution breaks a sentence (e.g., starting with `, `), re-split at the sentence boundary. Do not invent new content to fix artifacts.
+10. **Em-dash scrub (deterministic)**: after the Verification Layer passes, run the `strip_em_dash()` function from `references/prompts/system_writer.txt` Rule 2.5 on `text` and `text_compact` independently. This is a hard post-process, not a soft rule, and runs AFTER every LLM pass. The returned `text` and `text_compact` MUST contain zero U+2014. If the substitution breaks a sentence (e.g., starting with `, `), re-split at the sentence boundary. Do not invent new content to fix artifacts.
 
 ## Output contract
 
@@ -199,4 +215,4 @@ For multi-section orchestration, the stitched `text` is the concatenation of eve
 
 ## Anti-AI precision
 
-The word `key` is allowed in some Nature contexts (`key result`, `key step`, `key parameter`). It is AI-tell ONLY when collocated with `key player`, `key regulator`, `key insight`, `key step toward`, `key role`. See `knowledge/anti_ai_patterns.tsv` for the precise regex.
+The word `key` is allowed in some Nature contexts (`key result`, `key step`, `key parameter`). It is AI-tell ONLY when collocated with `key player`, `key regulator`, `key insight`, `key step toward`, `key role`. See `references/knowledge/anti_ai_patterns.tsv` for the precise regex.

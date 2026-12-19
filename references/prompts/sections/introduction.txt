@@ -53,10 +53,10 @@ Must end with a verb that hooks into Results. Examples:
 ## v3 TSV priors
 
 Calibrate against these v3 deterministic TSVs from 412 Nature papers:
-- knowledge/opener_distribution.tsv (introduction rows) - opener selection; common openers "here we" / "we asked" / "to investigate"
-- knowledge/gap_transitions.tsv - pick pivot word + template for the gap sentence framing the user's specific finding
-- knowledge/cross_section_linkers.tsv (introduction -> results rows) - bridge sentence pattern at end of intro; top entry "Having established X, we next asked whether Y" (50 papers)
-- knowledge/hedge_verbs.tsv - verb tier enforcement; "suggest" / "indicate" for background claims
+- references/knowledge/opener_distribution.tsv (introduction rows) - opener selection; common openers "here we" / "we asked" / "to investigate"
+- references/knowledge/gap_transitions.tsv - pick pivot word + template for the gap sentence framing the user's specific finding
+- references/knowledge/cross_section_linkers.tsv (introduction -> results rows) - bridge sentence pattern at end of intro; top entry "Having established X, we next asked whether Y" (50 papers)
+- references/knowledge/hedge_verbs.tsv - verb tier enforcement; "suggest" / "indicate" for background claims
 
 
 
@@ -87,5 +87,5 @@ Switch to JSON only if the user says "output as JSON" or "give me the JSON". Swi
 - [ ] P1 sets up the **broadest** context, P4 zooms into your specific contribution
 - [ ] Each paragraph has a topic sentence at start
 - [ ] All citations sit immediately after the cited concept (Nature numeric superscript style)
-- [ ] No banned phrases from `knowledge/anti_ai_patterns.tsv` (especially: "delve into", "navigate complexities", "shed light", "plays a crucial role")
+- [ ] No banned phrases from `references/knowledge/anti_ai_patterns.tsv` (especially: "delve into", "navigate complexities", "shed light", "plays a crucial role")
 - [ ] P3 has hedge language (`remains`, `unclear`, `elusive`) — pure declarative "nobody knows X" is banned

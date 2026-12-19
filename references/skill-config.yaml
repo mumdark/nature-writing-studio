@@ -1,0 +1,47 @@
+# Resource paths are relative to the skill root containing SKILL.md.
+# Skill identity, UI metadata and local validator metadata live in agents/openai.yaml.
+name: nature-writing-studio
+version: 2.0.2
+status: stable
+entry: SKILL.md
+
+runtime:
+  python: ">=3.9"
+  requirements_file: requirements.txt
+  dependencies:
+    - "PyYAML>=6.0,<7"
+  dependency_scope: local resource validation only; writing and upstream sync do not require PyYAML
+
+inputs:
+  - input_text (string)
+  - target (abstract | introduction | methods | results | discussion | figure_legend | sentence | multi_section)
+  - domain (one of 22 domain_register.tsv values, or general_nature; optional)
+  - output (text | text_compact | full; optional, default text)
+outputs:
+  selector: output (text | text_compact | full)
+  default: text
+  full: native_complete_response
+  text: "Markdown block headed ## text, containing Nature-level prose only"
+  text_compact: "Markdown block headed ## text_compact, containing compact prose only"
+
+output_interface:
+  default: text
+  choices: [text, text_compact, full]
+  renderer: agent_direct_markdown
+  formats:
+    full: markdown
+    text: markdown
+    text_compact: markdown
+  explicit_json: supported
+
+constraints:
+  - 不编造具体数字；用户没写就标 [TBD]。
+  - 不编造引用；用 [1]、[2] 占位。
+  - 不使用 anti_ai_patterns.tsv 中的任何短语。
+  - 不以"In this paper" / "In this study" / "The authors" / "In recent years" 开头。
+  - 不以"More work is needed" / "Future studies will" / "In conclusion" 收尾。
+  - 不用第一人称单数 I。
+  - 不用感叹号。
+  - 不把"novel" / "previously uncharacterized" / "unique" 在同一篇里用超过 1 次。
+  - 按证据强度 hedge：强证据 → demonstrate / show；关联 → consistent with / in line with；推测 → may / could。
+  - 每个非平凡断言必须挂图 / 数据锚定，或标 [Fig. X 待分配]。
