@@ -1,4 +1,4 @@
-# nature-writing-studio v2.0.2
+# nature-writing-studio v2.0.1
 
 **简体中文（当前）** · [English](README_EN.md)
 
@@ -9,86 +9,28 @@
 在 Codex 里说
 
 ```powershell
-请安装本地目录 /path/to/nature-writing-studio-main 中的技能，以该目录的 SKILL.md 为入口。
+请安装位于 https://github.com/mumdark/nature-writing-studio 的 Skill
 ```
 
-将示例路径换成这份 v2.0.2 的本地路径。GitHub 上游提供写作资源，不是这份本地三接口安装包。包含 **13 个 TSV 知识库和 10 个写作 prompt**。
+总体积约 **15 MB**（13 个 TSV 知识库 + 10 个 模块）。
 
 ## 目录结构
 
 ```
 nature-writing-studio/
-├── SKILL.md           <- 技能入口；仓库根目录即 skill 根目录
-├── agents/openai.yaml <- 界面信息、调用策略与本地校验清单
-├── references/
-│   ├── prompts/       <- 写作总则、风格指南与章节 prompt
-│   ├── knowledge/     <- 13 个 TSV 知识库及来源记录
-│   ├── skill-config.yaml  <- Agent 使用说明、输入和写作约束
-│   ├── upstream-sync.md
-│   ├── roadmap-v3.md
-│   └── changelog.md
-├── scripts/           <- 本地 sanity 校验与维护依赖检查
-├── requirements.txt   <- 可选的 Python 维护依赖
-├── tests/             <- 维护依赖测试及写作样例
-│   └── fixtures/zh_splicing.txt
 ├── README.md          <- 本文件（GitHub 主页）
 ├── README_EN.md
-└── .gitignore
+├── skill/             <- Codex skill 根目录
+    ├── SKILL.md       <- Codex 入口；所有内部路径基于此目录
+    ├── agents/openai.yaml
+    ├── knowledge/     <- 13 个 TSV
+    ├── prompts/       <- 10 个 prompt
+    ├── scripts/       <- sanity 校验
+    ├── docs/          <- roadmap
+    ├── fixtures/      <- 中文测试 fixture
+    ├── CHANGELOG.md
 ```
 
-所有写作资源路径都相对于技能根目录。`agents/openai.yaml` 保存界面信息、调用策略、本地校验所需的资源清单和 TSV 行数；`references/skill-config.yaml` 保存 Agent 使用说明、输入和写作约束。
-
-## macOS/Linux 和 Windows 本地校验依赖（可选）
-
-写作和由 Agent 执行的上游同步不需要 `PyYAML`。只有运行本地资源校验工具时需要安装它。建议在 skill 根目录创建独立虚拟环境。
-
-```bash
-cd /path/to/nature-writing-studio
-python3 -m venv .venv
-./.venv/bin/python -m pip install --upgrade pip
-./.venv/bin/python -m pip install -r requirements.txt
-```
-
-Apple Silicon、Intel Mac 和 Linux 使用相同命令。如果已经激活了虚拟环境，也可以直接运行 `python -m pip install PyYAML`。Windows 请在 PowerShell 中运行：
-
-```powershell
-cd C:\path\to\nature-writing-studio
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-缺少依赖时，`scripts/run_e2e_sanity.py` 会打印对应系统的安装提示并停止。正常写作及 Markdown 回复由 Agent 直接完成，不需要额外的渲染脚本。
-
-## 本地校验
-
-安装依赖后，在 macOS/Linux 的仓库根目录运行：
-
-```bash
-./.venv/bin/python scripts/run_e2e_sanity.py validate
-./.venv/bin/python scripts/run_e2e_sanity.py inspect tests/fixtures/zh_splicing.txt
-./.venv/bin/python scripts/run_e2e_sanity.py probe
-./.venv/bin/python -m unittest discover -s tests
-```
-
-Windows PowerShell 使用：
-
-```powershell
-.\.venv\Scripts\python.exe scripts/run_e2e_sanity.py validate
-.\.venv\Scripts\python.exe scripts/run_e2e_sanity.py inspect tests/fixtures/zh_splicing.txt
-.\.venv\Scripts\python.exe scripts/run_e2e_sanity.py probe
-.\.venv\Scripts\python.exe -m unittest discover -s tests
-```
-
-`validate` 按 `agents/openai.yaml` 检查技能路由、全部 8 个章节入口、资源文件和 13 个 TSV 的行数。校验器不会把 `SKILL.md` frontmatter 或 `references/skill-config.yaml` 当作 YAML 解析。`inspect` 展示样例对应的候选知识库；`probe` 预览 v3 知识库。
-
-## 自动检查上游
-
-采用与 `nature-plot-studio` 相同的 Agent 按文档执行方式：每次写作请求开始、规划和加载写作资源之前，Agent 按 [upstream-sync.md](references/upstream-sync.md) 检查 GitHub `main` 的 commit，复用完整缓存或下载该 commit 的快照，核对技能名称、版本和写作资源后使用。整次请求或批次只检查一次，并使用同一套资源。
-
-快照按 commit 保存在用户可写临时目录的 `nature-writing-studio-upstream` 缓存中，用 `current.json` 记录活动版本。查询、下载、资源检查或缓存写入失败时，先使用上一次完整的活动快照，不可用时使用内置资源。明确要求离线时跳过联网；指定版本或本地快照时按指定资源执行，指定资源不可用则明确报告。
-
-Agent 可接受当前的 `references/prompts`、`references/knowledge` 布局，也可接受原版 v2.0.1 的 `prompts`、`knowledge` 布局；不要求上游提供当前的 `references/skill-config.yaml`。更新流程不依赖固定同步脚本或 PyYAML，不覆盖安装目录，也不运行后台更新服务。选中的快照提供写作规则、知识库和原版输出模板，已安装版本继续控制 `text / text_compact / full` 三种 Markdown 输出接口。
 
 ## Codex 调用示例
 
@@ -97,20 +39,18 @@ Agent 可接受当前的 `references/prompts`、`references/knowledge` 布局，
 
 ```markdown
 提示词：
-$nature-writing-studio 把下面这句话改写为英文：我们用 CRISPRi 筛选了 287 个转录因子，找到 ZNF219 这个之前没报道过的转录因子，它抑制神经分化。
+$Nature Writing Studio 把下面这句话改写为英文：我们用 CRISPRi 筛选了 287 个转录因子，找到 ZNF219 这个之前没报道过的转录因子，它抑制神经分化。
 ```
 
 
 
-默认只返回 `text` 正文。通过 `output=text|text_compact|full` 选择返回内容：
+输出为标准的**三件套**：
 
 | 字段 | 含义 | 何时用 |
 |---|---|---|
-| `text` | 以 `## text` 标题返回正文（Nature 风格英文） | 默认；直接用于投稿 / 润色稿 |
-| `text_compact` | 以 `## text_compact` 标题返回紧凑版（约 60–70% 长度） | 投稿字数限制 / 快速预览 |
-| `full` | 原样返回所选写作资源的完整输出，包括其摘要和附加字段 | 需要完整结果或审计信息 |
-
-例如：`$nature-writing-studio output=text_compact 请精简下面这段结果……`。单节和多节都只在最外层选择一次输出。`summary` 不是独立接口。`full` 保留原版各目标自己的输出模板，不强制区块数量、摘要格式或字段顺序。明确要求 JSON 或文件时，沿用原版相应格式。
+| `text` | 正文（Nature 风格英文） | 直接用于投稿 / 润色稿 |
+| `text_compact` | 紧凑版（60–70% 长度） | 投稿字数限制 / 快速预览 |
+| `summary` | 改写元信息：用了哪些规则、避开了哪些 AI-tell、所属章节与领域 | 自查 / debug |
 
 示例如下：
 
@@ -181,11 +121,11 @@ LLM 在模仿 Nature 风格时总会带一些"AI 味"短语。我们基于 30 �
 
 两种调用模式，可以按需求选，也可以由agent自动识别模式：
 
-**单节改写（single_section）**：从 7 个 `target` 中选一个，传入对应章节草稿；支持三种输出接口，默认仅返回 `text`。
+**单节改写（single_section）**：从 7 个 `target` 中选一个，传入对应章节的草稿，返回三件套。
 
-**整稿编排（multi_section）**：编排器先返回未拼接的 `sections[] + meta`，外层 Agent 按原版规则处理衔接、跳过空缺章节并按顺序拼接两版正文。选择 `full` 时，逐节摘要、实体登记、跨节审计、降级标记等随原版结果保留，`## meta` 可以独立展示。
+**整稿编排（multi_section）**：传入整篇草稿，agent 自动识别章节结构，按节改写并跑跨节一致性审计（X001–X010），返回每节 JSON + `meta` 对象（`version_used` / `logic_line` / `entity_registry` / `cross_section`）。
 
-7 个 single_section 接口共享同一 prompt 模板 `references/prompts/sections/<target>.txt`；multi_section 走独立的编排器 `references/prompts/sections/multi_section.txt`。两种模式都支持 `output=text|text_compact|full`，默认只返回 `text`。
+7 个 single_section 接口共享同一 prompt 模板 `prompts/sections/<target>.txt`；multi_section 走独立的编排器 `prompts/sections/multi_section.txt`。
 
 ## 蒸馏产物介绍
 
