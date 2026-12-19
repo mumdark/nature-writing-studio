@@ -1,4 +1,4 @@
-# nature-writing-studio v2.0.1
+# nature-writing-studio v2.0.2
 
 **简体中文（当前）** · [English](README_EN.md)
 
@@ -18,17 +18,22 @@
 
 ```
 nature-writing-studio/
+├── SKILL.md           <- Codex 入口；仓库根目录即 skill 根目录
+├── agents/openai.yaml <- 界面信息、调用策略与本地校验清单
+├── references/
+│   ├── prompts/       <- 10 个 prompt
+│   ├── knowledge/     <- 13 个 TSV
+│   ├── skill-config.yaml  <- Agent 使用说明、输入和写作约束
+│   ├── upstream-sync.md
+│   ├── roadmap-v3.md
+│   └── changelog.md
+├── scripts/           <- sanity 校验与维护依赖检查
+├── requirements.txt   <- 可选的 Python 维护依赖
+├── tests/             <- 维护依赖测试与中文测试 fixture
+│   └── fixtures/zh_splicing.txt
 ├── README.md          <- 本文件（GitHub 主页）
 ├── README_EN.md
-├── skill/             <- Codex skill 根目录
-    ├── SKILL.md       <- Codex 入口；所有内部路径基于此目录
-    ├── agents/openai.yaml
-    ├── knowledge/     <- 13 个 TSV
-    ├── prompts/       <- 10 个 prompt
-    ├── scripts/       <- sanity 校验
-    ├── docs/          <- roadmap
-    ├── fixtures/      <- 中文测试 fixture
-    ├── CHANGELOG.md
+└── .gitignore
 ```
 
 
