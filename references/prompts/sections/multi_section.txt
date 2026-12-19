@@ -4,7 +4,7 @@ Use when `target=multi_section`. Accepts a single full draft (Chinese or English
 
 ## Goal
 
-Take one author-supplied draft, derive a logical line and entity registry, auto-select the section sequence, invoke the per-section prompts with shared context, and emit cross-section audit metadata. **Do not invent section structure from scratch**; follow the SP001-SP012 templates in `knowledge/paper_story_patterns.tsv`. **Do not stitch prose**; the orchestrator returns per-section JSONs and a meta object. The agent (or human-facing layer) performs the final concatenation.
+Take one author-supplied draft, derive a logical line and entity registry, auto-select the section sequence, invoke the per-section prompts with shared context, and emit cross-section audit metadata. **Do not invent section structure from scratch**; follow the SP001-SP012 templates in `references/knowledge/paper_story_patterns.tsv`. **Do not stitch prose**; the orchestrator returns per-section JSONs and a meta object. The agent (or human-facing layer) performs the final concatenation.
 
 ## Hard prereq (cannot skip)
 
@@ -87,7 +87,7 @@ Use these as priors, not templates to copy verbatim. Instantiate the X/Y/Z place
 
 ## Cross-section audit (after all sections complete)
 
-Apply the rules in `knowledge/cross_section_rules.tsv`:
+Apply the rules in `references/knowledge/cross_section_rules.tsv`:
 
 | check | rule | what to flag |
 |---|---|---|

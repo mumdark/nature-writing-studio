@@ -59,10 +59,10 @@ Goal: present findings as a story, with each subsection a self-contained claim s
 ## v3 TSV priors
 
 Calibrate against these v3 deterministic TSVs from 412 Nature papers:
-- knowledge/results_discussion_openers.tsv (results rows) - open each results subsection with a calibrated template; top entry "To characterize X, we performed Y" (12 papers), then "We found that X"
-- knowledge/opener_distribution.tsv (results rows) - first 3-gram per sentence opener
-- knowledge/hedge_verbs.tsv - causal verb tier (demonstrate/show/identify 1379/401 for show); downshift to associative ("suggest" / "consistent with") when describing own data with limitations
-- knowledge/cross_section_linkers.tsv (results -> discussion rows) - final results paragraph transition to discussion; "These results suggest that X" (26 papers)
+- references/knowledge/results_discussion_openers.tsv (results rows) - open each results subsection with a calibrated template; top entry "To characterize X, we performed Y" (12 papers), then "We found that X"
+- references/knowledge/opener_distribution.tsv (results rows) - first 3-gram per sentence opener
+- references/knowledge/hedge_verbs.tsv - causal verb tier (demonstrate/show/identify 1379/401 for show); downshift to associative ("suggest" / "consistent with") when describing own data with limitations
+- references/knowledge/cross_section_linkers.tsv (results -> discussion rows) - final results paragraph transition to discussion; "These results suggest that X" (26 papers)
 
 
 

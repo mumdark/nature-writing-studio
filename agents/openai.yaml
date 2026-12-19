@@ -1,0 +1,110 @@
+# Skill identity and validator metadata live beside the interface configuration.
+name: nature-writing-studio
+version: "2.0.2"
+interface:
+  display_name: "Nature Writing Studio"
+  short_description: "Polish and translate scientific text into Nature-style English"
+  default_prompt: "Use $nature-writing-studio to rewrite this scientific draft in Nature-style English."
+
+policy:
+  allow_implicit_invocation: true
+
+upstream_sync:
+  repository: mumdark/nature-writing-studio
+  branch: main
+  method: agent_documented_workflow
+  cache_name: nature-writing-studio-upstream
+  cache_key: commit_sha
+  fallback: last complete active snapshot, otherwise bundled skill
+  preserve_installed_directory: true
+
+knowledge_summary:
+  writing_rules:
+    rows: 85
+    prior_retained: 60
+    distilled_added: 25
+    categories: 14
+  phrase_bank:
+    rows: 134
+    prior_retained: 122
+    distilled_added: 12
+    slots: 7
+  anti_ai_patterns:
+    rows: 136
+    prior_retained: 132
+    adversarial_added: 3
+    severity: {critical: 29, high: 100+, low: few}
+  domain_register:
+    rows: 46
+    prior_retained: 22
+    distilled_added: 24
+  paper_story_patterns:
+    rows: 12
+  sentence_stats_by_domain:
+    rows: 24
+  cross_section_rules:
+    rows: 10
+  inter_section_argue_chains:
+    rows: 21
+    status: prototype; not in live writing routes
+  v3_deterministic:
+    source_papers: 412
+    extraction_method: MiniMax-M3 per-paper observation of .evidence_packet.md
+    validation: LCS-based quote substring (ratio >= 0.5)
+    spot_check_pass_rate: "18/18 (100%)"
+    gap_transitions: {rows: 1668, pivots: [although, however, but, yet, while, whereas, despite, nevertheless]}
+    opener_distribution: {rows: 10488, top: "here we in abstract (387 occurrences / 279 papers)"}
+    cross_section_linkers: {rows: 1766, top: "Having established X, we next asked whether Y (intro->results, 50 papers)"}
+    hedge_verbs: {rows: 124, tiers: [causal, associative, speculative]}
+    results_discussion_openers: {rows: 4864}
+
+distillation_provenance:
+  source_papers: 750
+  successfully_extracted: 657
+  coverage_pct: 87.6
+  failed_persistent: 93
+  adversarial_sample_size: 30
+  adversarial_divergences: 311
+  adversarial_breakdown: {critical: 40, high: 127, minor: 124}
+  prior_rules_total: 348
+  prior_retained: 348
+  v3_layer:
+    deterministic_ai: MiniMax-M3 per-paper observation of 412 Nature papers
+    evidence_input: 750 .evidence_packet.md files in nature-writing-build/work/papers_clean/
+    llm_endpoint: /v1/responses (wire_api=responses)
+    driver: distillation/v2/scripts/deterministic_distill.py
+    aggregator: distillation/v2/scripts/aggregate_deterministic.py
+    spot_check: distillation/v2/scripts/spot_check_quotes.py (18/18 passed)
+    output: 5 TSVs (gap_transitions/opener_distribution/cross_section_linkers/hedge_verbs/results_discussion_openers)
+    knowledge_layer: v3 probabilistic priors on top of v2.0.1 deterministic rules
+  aggregation_threshold_paper_count: 3
+  similarity_metric: jaccard_token_set
+  sub_agent_available: false
+  validation: deterministic_python
+
+required_files:
+  - SKILL.md
+  - agents/openai.yaml
+  - references/skill-config.yaml
+  - references/prompts/system_writer.txt
+  - references/prompts/style_guide.txt
+  - references/prompts/sections/<target>.txt
+  - references/knowledge/writing_rules.tsv
+  - references/knowledge/phrase_bank.tsv
+  - references/knowledge/anti_ai_patterns.tsv
+  - references/knowledge/domain_register.tsv
+  - references/knowledge/paper_story_patterns.tsv
+  - references/knowledge/cross_section_rules.tsv
+  - references/knowledge/sentence_stats_by_domain.tsv
+  - references/knowledge/provenance.json
+  - references/knowledge/PROVENANCE.md
+  - references/knowledge/gap_transitions.tsv
+  - references/knowledge/opener_distribution.tsv
+  - references/knowledge/cross_section_linkers.tsv
+  - references/knowledge/hedge_verbs.tsv
+  - references/knowledge/results_discussion_openers.tsv
+  - references/knowledge/inter_section_argue_chains.tsv  # v3.1 proto seed (21 rows, derived from cross_section_linkers + hedge_verbs v3_deterministic)
+  - scripts/run_e2e_sanity.py
+  - scripts/dependencies.py
+  - requirements.txt
+  - references/upstream-sync.md

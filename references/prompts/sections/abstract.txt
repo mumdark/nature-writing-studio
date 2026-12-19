@@ -47,9 +47,9 @@ Goal: ≤ 200 words (often ≤ 150). One paragraph. Self-contained — readable 
 ## v3 TSV priors
 
 Calibrate against these v3 deterministic TSVs from 412 Nature papers (use as priors, not templates to copy):
-- knowledge/opener_distribution.tsv (abstract rows) - pick first-sentence opener; top entry "here we" (387 occurrences, 279 papers)
-- knowledge/gap_transitions.tsv - pick pivot word (although/however/but/yet/while/whereas/despite/nevertheless) + template to fill beat 3 (knowledge gap)
-- knowledge/hedge_verbs.tsv - enforce causal/associative/speculative verb tier; "suggest" (associative, 1645/409 papers) for beat 5 caveats
+- references/knowledge/opener_distribution.tsv (abstract rows) - pick first-sentence opener; top entry "here we" (387 occurrences, 279 papers)
+- references/knowledge/gap_transitions.tsv - pick pivot word (although/however/but/yet/while/whereas/despite/nevertheless) + template to fill beat 3 (knowledge gap)
+- references/knowledge/hedge_verbs.tsv - enforce causal/associative/speculative verb tier; "suggest" (associative, 1645/409 papers) for beat 5 caveats
 
 
 

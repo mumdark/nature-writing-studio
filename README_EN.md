@@ -1,4 +1,4 @@
-# nature-writing-studio v2.0.1
+# nature-writing-studio v2.0.2
 
 **English (current)** · [简体中文](README.md)
 
@@ -9,42 +9,126 @@
 In Codex, say:
 
 ```powershell
-Please install the Skill located at https://github.com/mumdark/nature-writing-studio
+Please install the local skill at /path/to/nature-writing-studio-main using the SKILL.md in that directory.
 ```
 
-Total size about **15 MB** (13 TSV knowledge bases + 10 prompts).
+Replace the path with the local v2.0.2 directory. The GitHub upstream supplies writing resources, not this local three-mode installation. Includes **13 TSV knowledge bases and 10 writing prompts**.
 
 ## Layout
 
 ```
 nature-writing-studio/
-├── README.md          <- this file (GitHub landing)
-├── README_EN.md
-├── skill/             <- Codex skill root
-    ├── SKILL.md       <- Codex entry; all internal paths are relative to this directory
-    ├── agents/openai.yaml
-    ├── knowledge/     <- 13 TSVs
-    ├── prompts/       <- 10 prompts
-    ├── scripts/       <- sanity validator
-    ├── docs/          <- roadmap
-    ├── fixtures/      <- Chinese test fixture
-    ├── CHANGELOG.md
+├── SKILL.md           <- skill entry; repository root is the skill root
+├── agents/openai.yaml <- UI metadata, invocation policy and validation manifest
+├── references/
+│   ├── prompts/       <- writer instructions, style guide and section prompts
+│   ├── knowledge/     <- 13 TSV knowledge bases and provenance
+│   ├── skill-config.yaml  <- Agent instructions, inputs and writing constraints
+│   ├── upstream-sync.md
+│   ├── roadmap-v3.md
+│   └── changelog.md
+├── scripts/           <- local sanity validator and dependency check
+├── requirements.txt   <- optional Python maintenance dependencies
+├── tests/             <- maintenance dependency tests and writing fixture
+│   └── fixtures/zh_splicing.txt
+├── README.md          <- Chinese GitHub landing
+├── README_EN.md       <- this file
+└── .gitignore
 ```
+
+All writing-resource paths are relative to the skill root. `agents/openai.yaml` contains UI metadata, invocation policy, and the resource inventory and TSV row counts used by local validation. `references/skill-config.yaml` contains Agent instructions, inputs and writing constraints.
+
+## Optional macOS/Linux and Windows validation dependency
+
+Writing and Agent-led upstream sync do not require `PyYAML`. Install it only
+when running the local resource-validation tool. Create a virtual environment
+from the skill root.
+
+```bash
+cd /path/to/nature-writing-studio
+python3 -m venv .venv
+./.venv/bin/python -m pip install --upgrade pip
+./.venv/bin/python -m pip install -r requirements.txt
+```
+
+The same commands work on Apple Silicon, Intel Macs and Linux. If a virtual
+environment is already active, run `python -m pip install PyYAML`. On Windows,
+use PowerShell from the skill root:
+
+```powershell
+cd C:\path\to\nature-writing-studio
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+When the dependency is missing, `scripts/run_e2e_sanity.py` prints installation
+instructions for the current system and stops. During normal writing, the
+Agent produces the requested Markdown reply directly and needs no rendering
+script.
+
+## Local validation
+
+After installing the dependency, run from the repository root on macOS/Linux:
+
+```bash
+./.venv/bin/python scripts/run_e2e_sanity.py validate
+./.venv/bin/python scripts/run_e2e_sanity.py inspect tests/fixtures/zh_splicing.txt
+./.venv/bin/python scripts/run_e2e_sanity.py probe
+./.venv/bin/python -m unittest discover -s tests
+```
+
+On Windows PowerShell, use:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_e2e_sanity.py validate
+.\.venv\Scripts\python.exe scripts/run_e2e_sanity.py inspect tests/fixtures/zh_splicing.txt
+.\.venv\Scripts\python.exe scripts/run_e2e_sanity.py probe
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+`validate` checks skill routing, all 8 target prompts, required resources and all 13 TSV row counts from `agents/openai.yaml`. It reads validator metadata from this file without parsing `SKILL.md` frontmatter or `references/skill-config.yaml` as YAML. `inspect` lists candidate knowledge-table rows for a fixture; `probe` previews the v3 tables.
+
+## Upstream checks
+
+This uses the same documented, Agent-led approach as `nature-plot-studio`.
+Before planning each writing request or loading its resources, the Agent follows
+[upstream-sync.md](references/upstream-sync.md) to check the GitHub `main` commit,
+reuse a complete cached snapshot or obtain that exact commit, and verify the
+skill name, version and writing resources. Each request or batch checks once
+and uses one resource set throughout.
+
+Snapshots are cached by commit under `nature-writing-studio-upstream` in the
+user's writable temporary directory; `current.json` records the active version.
+If lookup, download, resource checks or cache writes fail, use the last complete
+active snapshot, then bundled resources if that snapshot is unavailable. An
+offline request skips the network. Honor explicitly pinned versions and local
+snapshots, and report an unavailable pin.
+
+Candidates may use the current `references/prompts` and `references/knowledge`
+layout or the original v2.0.1 `prompts` and `knowledge` layout. They do not need
+the current `references/skill-config.yaml`. Sync needs no fixed selector script
+or PyYAML, preserves the installed directory and creates no background service.
+The selected snapshot supplies native prompts, knowledge and output templates; the installed
+entry retains the three Markdown output modes: `text`, `text_compact` and
+`full`.
 
 ## Codex invocation examples
 
 ```markdown
 Prompt:
-$Nature Writing Studio Rewrite the following sentence to English: We used CRISPRi to screen 287 transcription factors and identified ZNF219, a previously uncharacterized transcription factor that represses neural differentiation.
+$nature-writing-studio Rewrite the following sentence to English: We used CRISPRi to screen 287 transcription factors and identified ZNF219, a previously uncharacterized transcription factor that represses neural differentiation.
 ```
 
-Every call returns **three deliverables**:
+The default response contains only `text`. Select the output with `output=text|text_compact|full`:
 
 | Field | Meaning | When to use |
 |---|---|---|
-| `text` | Main text (Nature-style English) | Directly for submission / polished draft |
-| `text_compact` | Compact version (60-70% length) | Submission word limits / quick preview |
-| `summary` | Rewrite metadata: which rules applied, which AI-tells avoided, section and domain | Self-check / debug |
+| `text` | Return main text under `## text` | Default; submission / polished draft |
+| `text_compact` | Return compact version under `## text_compact` (about 60-70% length) | Word limits / quick preview |
+| `full` | Pass through the complete native output with its summaries and additional fields | When all deliverables are needed |
+
+For example: `$nature-writing-studio output=text_compact Polish and shorten these results...`. Both single-section and multi-section requests use the same outermost selector. `summary` is not a standalone mode. `full` keeps the target’s native output template, with no imposed block count, summary format or field order. Explicit JSON or file requests use the native format.
 
 
 ## Core design and functionality
@@ -106,11 +190,11 @@ The enforcement mechanism is in the [Verification Layer](#verification-layer) �
 
 Two invocation modes, choose based on need or let the agent auto-detect:
 
-**Single-section rewrite (single_section)**: Pick one of the 7 `target`s, pass in the corresponding section's draft, get back the three deliverables.
+**Single-section rewrite (single_section)**: Pick one of the 7 `target`s and pass in its draft. All three output modes are supported; the default returns only `text`.
 
-**Full-draft orchestration (multi_section)**: Pass in the entire draft, the agent automatically identifies the section structure, rewrites section by section, runs cross-section consistency audit (X001-X010), returns per-section JSON + `meta` object (`version_used` / `logic_line` / `entity_registry` / `cross_section`).
+**Full-draft orchestration (multi_section)**: The orchestrator returns unstitched `sections[] + meta`. The outer Agent handles transitions, skips null sections and stitches both variants in order according to the original instructions. `full` preserves section summaries, the entity registry, cross-section audit, degradation flags and any separate `## meta` block.
 
-The 7 single_section interfaces share the same prompt template `prompts/sections/<target>.txt`; multi_section uses a dedicated orchestrator `prompts/sections/multi_section.txt`.
+The 7 single_section interfaces share the same prompt template `references/prompts/sections/<target>.txt`; multi_section uses a dedicated orchestrator `references/prompts/sections/multi_section.txt`. Both modes share `output=text|text_compact|full` and default to `text` only.
 
 ## Distillation output overview
 
