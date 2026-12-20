@@ -1,4 +1,4 @@
-# nature-writing-studio v2.0.2
+# nature-writing-studio v2.0.1
 
 **English (current)** · [简体中文](README.md)
 
@@ -18,22 +18,17 @@ Total size about **15 MB** (13 TSV knowledge bases + 10 prompts).
 
 ```
 nature-writing-studio/
-├── SKILL.md           <- Codex entry; repository root is the skill root
-├── agents/openai.yaml <- UI metadata, policy, and local validator manifest
-├── references/
-│   ├── prompts/       <- 10 prompts
-│   ├── knowledge/     <- 13 TSVs
-│   ├── skill-config.yaml  <- agent instructions, inputs, and writing constraints
-│   ├── upstream-sync.md
-│   ├── roadmap-v3.md
-│   └── changelog.md
-├── scripts/           <- sanity validator and dependency checker
-├── requirements.txt   <- optional Python maintenance dependency
-├── tests/             <- dependency tests and Chinese test fixture
-│   └── fixtures/zh_splicing.txt
 ├── README.md          <- this file (GitHub landing)
 ├── README_EN.md
-└── .gitignore
+├── skill/             <- Codex skill root
+    ├── SKILL.md       <- Codex entry; all internal paths are relative to this directory
+    ├── agents/openai.yaml
+    ├── knowledge/     <- 13 TSVs
+    ├── prompts/       <- 10 prompts
+    ├── scripts/       <- sanity validator
+    ├── docs/          <- roadmap
+    ├── fixtures/      <- Chinese test fixture
+    ├── CHANGELOG.md
 ```
 
 ## Codex invocation examples
