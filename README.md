@@ -18,17 +18,22 @@
 
 ```
 nature-writing-studio/
+├── SKILL.md           <- Codex 入口；仓库根目录即 skill 根目录
+├── agents/openai.yaml <- 界面信息、调用策略与本地校验清单
+├── references/
+│   ├── prompts/       <- 10 个 prompt
+│   ├── knowledge/     <- 13 个 TSV
+│   ├── skill-config.yaml  <- Agent 使用说明、输入和写作约束
+│   ├── upstream-sync.md
+│   ├── roadmap-v3.md
+│   └── changelog.md
+├── scripts/           <- sanity 校验与维护依赖检查
+├── requirements.txt   <- 可选的 Python 维护依赖
+├── tests/             <- 维护依赖测试与中文测试 fixture
+│   └── fixtures/zh_splicing.txt
 ├── README.md          <- 本文件（GitHub 主页）
 ├── README_EN.md
-├── skill/             <- Codex skill 根目录
-    ├── SKILL.md       <- Codex 入口；所有内部路径基于此目录
-    ├── agents/openai.yaml
-    ├── knowledge/     <- 13 个 TSV
-    ├── prompts/       <- 10 个 prompt
-    ├── scripts/       <- sanity 校验
-    ├── docs/          <- roadmap
-    ├── fixtures/      <- 中文测试 fixture
-    ├── CHANGELOG.md
+└── .gitignore
 ```
 
 
@@ -44,13 +49,13 @@ $Nature Writing Studio 把下面这句话改写为英文：我们用 CRISPRi 筛
 
 
 
-输出为标准的**三件套**：
+输出支持可选参数 `output: text | text_compact | full`（默认 `text`）：
 
-| 字段 | 含义 | 何时用 |
+| 参数值 | 返回内容 | 何时用 |
 |---|---|---|
-| `text` | 正文（Nature 风格英文） | 直接用于投稿 / 润色稿 |
-| `text_compact` | 紧凑版（60–70% 长度） | 投稿字数限制 / 快速预览 |
-| `summary` | 改写元信息：用了哪些规则、避开了哪些 AI-tell、所属章节与领域 | 自查 / debug |
+| `text`（默认） | 仅 `## text` 正文（Nature 风格英文） | 直接用于投稿 / 润色稿 |
+| `text_compact` | 仅 `## text_compact` 紧凑版（60–70% 长度） | 投稿字数限制 / 快速预览 |
+| `full` | 完整原生输出（包含 `text`、`text_compact`、`summary`，多节模式含 `meta`） | 自查 / debug / 完整元信息 |
 
 示例如下：
 
